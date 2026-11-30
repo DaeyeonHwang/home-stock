@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리집 곳간</title>
+<meta name="theme-color" content="#2b3a35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="우리집 곳간">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  /* 분필 칠판 */
+  --board:   oklch(31% 0.028 165);
+  --board-2: oklch(35% 0.03 165);
+  --chalk:   oklch(95% 0.012 100);
+  --chalk-2: oklch(80% 0.02 140);
+  --chalk-3: oklch(66% 0.022 150);
+  --line:    oklch(44% 0.025 160);
+  /* 마스킹 테이프 */
+  --tape:      oklch(87% 0.045 90);
+  --tape-ink:  oklch(33% 0.04 75);
+  /* 강조색: "없음" 주홍 테이프, 이 앱에서 여기만 */
+  --accent:        oklch(68% 0.155 40);
+  --accent-ink:    oklch(25% 0.06 35);
+  --accent-strong: oklch(56% 0.15 38);
+  /* 크라프트 종이 */
+  --kraft:     oklch(79% 0.065 72);
+  --kraft-2:   oklch(74% 0.07 70);
+  --kraft-ink: oklch(29% 0.045 60);
+  --kraft-ink-2: oklch(42% 0.05 62);
+
+  --shadow-1: 0 1px 2px oklch(15% 0.02 165 / .35);
+  --shadow-2: 0 2px 4px oklch(15% 0.02 165 / .25), 0 10px 24px oklch(15% 0.02 165 / .3);
+  --shadow-3: 0 24px 60px oklch(10% 0.02 165 / .55);
+
+  --display: 'Gaegu', 'Pretendard Variable', sans-serif;
+  --body: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-pop: cubic-bezier(.2,1.5,.4,1);
+  --r-sm: 6px; --r-md: 10px;
+  color-scheme: dark;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{
+  background: var(--board);
+  background-image: radial-gradient(120% 80% at 20% 0%, var(--board-2), transparent 60%);
+  background-attachment: fixed;
+  color: var(--chalk);
+  font: 400 16px/1.55 var(--body);
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
+}
+button,input,select{ font: inherit; color: inherit; }
+button{ cursor:pointer; }
+:focus-visible{ outline: 3px solid var(--tape); outline-offset: 2px; border-radius: var(--r-sm); }
+
+#app{ max-width: 560px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
+
+/* 머리 */
+.top{ margin-bottom: 24px; }
+.label{ font: 600 13px/1.4 var(--body); letter-spacing: .04em; color: var(--chalk-3); margin: 0 0 4px; }
+.title{ font: 700 39px/1.15 var(--display); letter-spacing: -0.01em; margin: 0; color: var(--chalk); }
+.meta{ margin: 4px 0 0; color: var(--chalk-2); font-variant-numeric: tabular-nums; }
+.meta b{ color: var(--chalk); font-weight: 700; }
+
+/* 위치 고르기 */
+.places{ display:flex; gap: 8px; overflow-x:auto; padding: 4px 16px 12px; margin: 0 -16px 8px; scrollbar-width:none; }
+.places::-webkit-scrollbar{ display:none; }
+.chip{
+  flex: none; min-height: 40px; padding: 8px 16px; border-radius: 999px;
+  background: transparent; border: 1.5px solid var(--line); color: var(--chalk-2);
+  font-weight: 600; font-size: 15px;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.chip:hover{ border-color: var(--chalk-3); color: var(--chalk); }
+.chip[aria-pressed="true"]{ background: var(--chalk); border-color: var(--chalk); color: var(--board); }
+
+/* 위치 묶음 */
+.group{ margin-top: 24px; }
+.group h2{ font: 700 25px/1.2 var(--display); margin: 0 0 4px; color: var(--chalk); display:flex; align-items: baseline; gap: 8px; }
+.group h2 small{ font: 500 13px/1 var(--body); color: var(--chalk-3); }
+.rows{ list-style:none; margin:0; padding:0; }
+.row{ display:flex; align-items:center; gap: 8px; min-height: 60px; border-bottom: 1px dashed var(--line); }
+.row .name{
+  flex: 1; min-width: 0; text-align:left; background: none; border: 0; padding: 12px 0;
+  font-size: 17px; font-weight: 500; color: var(--chalk); overflow-wrap: anywhere;
+}
+.row .name:hover{ color: var(--tape); }
+.row[data-s="out"] .name{ color: var(--chalk); }
+.row[data-s="full"] .name{ color: var(--chalk-2); font-weight: 400; }
+
+/* 세 칸 테이프 */
+.tapes{ flex:none; display:flex; gap: 4px; }
+.tape{
+  width: 54px; height: 44px; border-radius: 3px; padding: 0;
+  background: transparent; border: 1.5px dashed var(--line); color: var(--chalk-3);
+  font-size: 14px; font-weight: 600;
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.tape:hover{ border-color: var(--chalk-3); color: var(--chalk-2); }
+.tape:active{ transform: scale(.94); }
+.tape[aria-pressed="true"]{ border: 0; box-shadow: var(--shadow-1); transform: rotate(-1.5deg); }
+.tape[aria-pressed="true"]:nth-child(2){ transform: rotate(1deg); }
+/* 넉넉은 평소 상태라 조용하게: 분필 실선만 */
+.tape[aria-pressed="true"][data-s="full"]{ background: transparent; border: 1.5px solid var(--chalk-3); color: var(--chalk); box-shadow: none; transform: none; }
+.tape[aria-pressed="true"][data-s="low"]{ background: var(--tape); color: var(--tape-ink); }
+.tape[aria-pressed="true"][data-s="out"]{ background: var(--accent); color: var(--accent-ink); }
+.tape.stick{ animation: stick 260ms var(--ease-pop); }
+@keyframes stick{ from{ transform: scale(.8) rotate(-6deg); } }
+
+.add{ display:flex; align-items:center; gap: 8px; min-height: 52px; width:100%; background:none; border:0; color: var(--chalk-3); font-weight:600; padding: 8px 0; }
+.add:hover{ color: var(--chalk); }
+.addform{ display:flex; gap: 8px; padding: 8px 0; }
+.input{
+  flex:1; min-width:0; min-height: 48px; padding: 10px 14px; border-radius: var(--r-sm);
+  background: oklch(26% 0.025 165); border: 1.5px solid var(--line); color: var(--chalk);
+}
+.input::placeholder{ color: var(--chalk-3); }
+.input:focus{ outline: none; border-color: var(--tape); }
+
+/* 버튼 */
+.btn{
+  min-height: 48px; padding: 12px 20px; border-radius: var(--r-md); border: 0;
+  background: var(--chalk); color: var(--board); font-weight: 700;
+  box-shadow: 0 3px 0 var(--chalk-3);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+.btn:active{ transform: translateY(2px); box-shadow: 0 1px 0 var(--chalk-3); }
+.btn:disabled{ opacity: .45; cursor: default; }
+.btn.ghost{ background: transparent; color: var(--chalk-2); box-shadow: none; border: 1.5px solid var(--line); }
+.btn.danger{ background: transparent; color: var(--chalk-2); box-shadow:none; border: 1.5px dashed var(--line); }
+
+/* 크라프트 종이 장보기 쪽지 */
+.paper{
+  background: var(--kraft); color: var(--kraft-ink);
+  border-radius: var(--r-sm); box-shadow: var(--shadow-2);
+  padding: 24px 16px 16px; position: relative; margin-top: 8px;
+}
+.paper::before{ /* 쪽지를 붙인 테이프 */
+  content:''; position:absolute; top:-12px; left: 50%; width: 96px; height: 24px; margin-left:-48px;
+  background: oklch(87% 0.045 90 / .85); transform: rotate(-2deg); box-shadow: var(--shadow-1);
+}
+.paper h2{ font: 700 25px/1.2 var(--display); margin: 0 0 8px; }
+.paper .addform .input{ background: oklch(84% 0.05 75); border-color: var(--kraft-2); color: var(--kraft-ink); }
+.paper .addform .input::placeholder{ color: var(--kraft-ink-2); }
+.paper .addform .input:focus{ border-color: var(--kraft-ink-2); }
+.paper .btn{ background: var(--kraft-ink); color: var(--kraft); box-shadow: 0 3px 0 oklch(20% 0.04 60); }
+.shop{ list-style:none; margin: 8px 0 0; padding: 0; }
+.shop li{ display:flex; align-items:center; gap: 12px; min-height: 60px; border-bottom: 1px dashed oklch(55% 0.06 65); transition: opacity 200ms var(--ease-out); }
+.shop li:last-child{ border-bottom: 0; }
+.shop .what{ flex:1; min-width:0; }
+.shop .what b{ display:block; font-size: 17px; font-weight: 600; overflow-wrap:anywhere; }
+.shop .what span{ font-size: 13px; color: var(--kraft-ink-2); }
+.shop .what span.out{ color: var(--accent-ink); font-weight: 700; }
+.got{
+  flex:none; display:flex; align-items:center; gap: 6px; min-height: 44px; padding: 8px 14px;
+  border-radius: var(--r-md); border: 1.5px solid var(--kraft-ink-2); background: transparent; color: var(--kraft-ink); font-weight: 700;
+  transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.got:hover{ background: oklch(84% 0.05 75); }
+.got:active{ transform: scale(.96); }
+.shop li.done{ opacity: 0; }
+.shop li.done b{ text-decoration: line-through; }
+
+/* 빈 화면 */
+.empty{ padding: 32px 0 8px; }
+.empty svg{ display:block; margin-bottom: 16px; color: var(--chalk-3); }
+.empty p{ margin: 0 0 4px; }
+.empty .hint{ color: var(--chalk-2); margin-bottom: 20px; }
+.paper .empty svg{ color: var(--kraft-ink-2); }
+.paper .empty .hint{ color: var(--kraft-ink-2); margin-bottom: 0; }
+
+/* 아래 탭 */
+.tabs{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  display:flex; justify-content:center; gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: oklch(25% 0.025 165); box-shadow: 0 -1px 0 var(--line);
+}
+.tabs[hidden]{ display:none; }
+.tab{
+  flex: 1; max-width: 264px; min-height: 52px; border-radius: var(--r-md); border: 0;
+  background: transparent; color: var(--chalk-3); font: 700 20px/1 var(--display);
+  display:flex; align-items:center; justify-content:center; gap: 8px;
+}
+.tab[aria-current="page"]{ background: var(--board-2); color: var(--chalk); }
+.tab .n{ font: 700 13px/1 var(--body); background: var(--chalk-2); color: var(--board); border-radius: 999px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+
+/* 고치기 시트 */
+.scrim{ position: fixed; inset: 0; z-index: 10; background: oklch(12% 0.02 165 / .6); display:flex; align-items:flex-end; justify-content:center; animation: fade 200ms var(--ease-out); }
+.scrim[hidden]{ display:none; }
+.sheet{
+  width: 100%; max-width: 560px; background: var(--board-2); border-radius: 16px 16px 0 0;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); box-shadow: var(--shadow-3);
+  animation: up 280ms var(--ease-out);
+}
+.sheet h2{ font: 700 25px/1.2 var(--display); margin: 0 0 16px; }
+.field{ display:block; margin-bottom: 16px; }
+.field > span{ display:block; margin-bottom: 6px; }
+.placepick{ display:flex; flex-wrap:wrap; gap: 8px; }
+.sheet .actions{ display:flex; gap: 8px; margin-top: 24px; }
+.sheet .actions .btn{ flex: 1; }
+@keyframes up{ from{ transform: translateY(40px); opacity: 0; } }
+@keyframes fade{ from{ opacity: 0; } }
+
+/* 알림 띠 */
+.toast{
+  position: fixed; left: 16px; right: 16px; margin: 0 auto; width: fit-content; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 20;
+  transform: translateY(16px); opacity: 0; pointer-events: none;
+  display:flex; align-items:center; gap: 12px; max-width: 528px;
+  background: var(--chalk); color: var(--board); border-radius: var(--r-md); padding: 8px 8px 8px 16px;
+  box-shadow: var(--shadow-2); font-weight: 600;
+  transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.toast.show{ transform: translateY(0); opacity: 1; pointer-events: auto; }
+.toast button{ min-height: 40px; padding: 6px 12px; border: 0; border-radius: var(--r-sm); background: var(--board); color: var(--chalk); font-weight: 700; }
+.toast:not(:has(button)){ padding: 12px 16px; }
+
+/* 들어가기 화면 */
+.gate{ padding-top: 15vh; }
+.gate .title{ margin-bottom: 8px; }
+.gate p{ color: var(--chalk-2); margin: 0 0 32px; max-width: 26em; }
+.gate .btn{ display:inline-flex; align-items:center; gap: 10px; }
+
+.note{ font-size: 13px; color: var(--chalk-3); margin: 32px 0 0; }
+.note button{ background:none; border:0; color: var(--chalk-2); text-decoration: underline; padding: 8px 4px; }
+
+@media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <p class="label" id="modeNote"></p>
+    <h1 class="title">우리집 곳간</h1>
+    <p class="meta" id="summary"></p>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" id="tabs" hidden>
+  <button class="tab" data-act="view" data-v="stock">곳간</button>
+  <button class="tab" data-act="view" data-v="shop">장보기 <span class="n" id="shopN" hidden></span></button>
+</nav>
+<div class="scrim" id="scrim" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

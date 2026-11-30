@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// 우리집 곳간 보안 규칙
+// Firebase 콘솔 > Firestore Database > 규칙 탭에 이 내용을 통째로 붙여 넣고,
+// 아래 두 이메일 자리만 실제 구글 계정 주소로 바꾼 뒤 "게시"를 눌러요.
+// (이 파일은 공개 저장소에 올라가니까, 여기에는 진짜 주소를 적지 말고 콘솔에서만 바꿔요.)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isFamily() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'first-person@gmail.com',
+          'second-person@gmail.com'
+        ];
+    }
+
+    function validItem() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.place is string && d.place.size() <= 20
+        && d.status in ['full', 'low', 'out']
+        && d.oneOff is bool;
+    }
+
+    match /items/{id} {
+      allow read, delete: if isFamily();
+      allow create, update: if isFamily() && validItem();
+    }
+  }
+}
